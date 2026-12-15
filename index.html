@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр «Контрпример»</title>
+<meta name="description" content="Тренажёр «Контрпример»: собери определение из матанализа, а на ошибку получи контрпример с графиком. Команда «Контрпример», ИУ5, МГТУ им. Н. Э. Баумана.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Noto+Sans+Math&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#fff,#111214);--panel:light-dark(#f7f7f7,#1a1b1d);--dev:light-dark(#fdfdfc,#222326);--ink:light-dark(#000,#f4f4f4);--text:light-dark(#262626,#dedede);--mut:light-dark(#6e6e6e,#9c9c9c);--line:light-dark(#e6e6e6,#303236);--key:light-dark(#f5f5f4,#2b2c30);--keyb:light-dark(#dcdcda,#0d0e10);--sig:#ff611a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--page);color:var(--text);font:16px/1.6 Inter,"Noto Sans Math",system-ui,sans-serif;overflow-x:clip}
+i{font-style:italic}
+sub,sup{line-height:0}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 32px;flex-wrap:wrap;max-width:1296px;margin:0 auto;padding:40px max(4vw,16px) 32px}
+h1{margin:0;color:var(--ink);font-size:clamp(32px,4.6vw,44px);line-height:1.05;font-weight:500;letter-spacing:-.035em}
+header p{margin:8px 0 0;color:var(--mut);max-width:60ch}
+.today{color:var(--mut);text-align:right;font-size:14px;line-height:1.4}.today b{display:block;color:var(--ink);font-weight:500;font-size:16px}
+main{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);border-top:1px solid var(--line)}
+.stage{background:var(--panel);padding:48px max(3vw,16px) 56px;display:flex;justify-content:center;align-items:flex-start}
+.notes{padding:24px max(4vw,16px) 48px;max-width:700px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}.notes{max-width:none}}
+.dev{width:min(400px,100%);background:var(--dev);border:1px solid var(--line);border-radius:36px;padding:12px;box-shadow:0 40px 70px -40px rgba(0,0,0,.35),0 2px 6px rgba(0,0,0,.05)}
+.scr{background:var(--page);border:1px solid var(--line);border-radius:26px;min-height:660px;display:flex;flex-direction:column;overflow:hidden}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;font-size:14px;color:var(--mut);border-bottom:1px solid var(--line);min-height:52px}
+.bar b{color:var(--ink);font-weight:500;display:flex;align-items:center;gap:8px}
+.pw{width:8px;height:8px;border-radius:50%;background:var(--sig);flex:none}
+.view{flex:1;padding:20px 16px;display:flex;flex-direction:column;gap:14px}
+.view h2{margin:0;color:var(--ink);font-size:22px;line-height:1.25;font-weight:500;letter-spacing:-.02em}
+.view p{margin:0}
+.lbl{font-size:14px;color:var(--mut)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 12px;border-top:1px solid var(--line)}
+button{font:inherit}
+.k{font-size:16px;min-height:48px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--key);color:var(--ink);box-shadow:0 2px 0 var(--keyb);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;text-align:center;line-height:1.25}
+.k:active{transform:translateY(1px);box-shadow:0 1px 0 var(--keyb)}
+.k:disabled{opacity:.35;cursor:default;box-shadow:none}
+.k:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.k .d{width:8px;height:8px;border-radius:50%;background:var(--sig);flex:none}
+.k[aria-pressed=true]{background:var(--ink);color:var(--page);border-color:var(--ink);box-shadow:none}
+.k.s{min-height:44px;font-size:14px;padding:6px 12px}
+.pad{display:grid;grid-template-columns:repeat(var(--c,3),minmax(0,1fr));gap:8px}
+.pad .w{grid-column:1/-1}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.col{display:grid;gap:8px}
+.fx{min-height:88px;padding:12px 14px;border-radius:12px;background:var(--panel);display:flex;flex-wrap:wrap;gap:4px 10px;align-content:flex-start;font-size:18px;color:var(--ink)}
+.fx span{white-space:nowrap}.fx .ph{color:var(--mut)}
+.st{padding:14px;border-radius:12px;background:var(--panel);color:var(--ink);font-size:17px}
+.res{display:flex;flex-direction:column;gap:12px;border-top:1px solid var(--line);padding-top:14px}
+.res h3{margin:0;font-size:17px;font-weight:600;color:var(--ink);display:flex;align-items:center;gap:8px}
+.ver{font-size:13px;color:var(--mut);line-height:1.45}
+.pl{width:100%;height:auto;display:block;background:var(--panel);border-radius:10px}
+.pl text{font:12px Inter,"Noto Sans Math",sans-serif;fill:var(--mut)}
+.dial{display:block;margin:4px auto;max-width:100%;height:auto}
+.dot{width:10px;height:10px;border-radius:50%;border:2px solid var(--mut);display:inline-block;flex:none}
+.dot.ok{background:var(--text);border-color:var(--text)}.dot.due{border-color:var(--sig)}.dot.err{background:var(--sig);border-color:var(--sig)}
+.lst{list-style:none;margin:0;padding:0}
+.lst li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:2px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.lst li:first-child{border-top:0}
+.lst li>div{display:flex;flex-direction:column;line-height:1.35}
+.lst b{font-weight:500;color:var(--ink)}
+.lst small{font-size:14px;color:var(--mut)}
+.big{font-size:40px;line-height:1;font-weight:500;color:var(--ink);letter-spacing:-.03em}
+.nr{display:grid;grid-template-columns:9em minmax(0,1fr);gap:6px 24px;padding:20px 0;border-top:1px solid var(--line)}
+.nr:first-child{border-top:0}
+.nr h2{margin:0;font-size:14px;line-height:1.6;font-weight:500;color:var(--mut)}
+.nr p{margin:0 0 .6em;max-width:62ch}.nr p:last-child{margin:0}
+.nr ul,.nr ol{margin:0;padding-left:1.1em}.nr li{margin-bottom:.45em;max-width:62ch}
+.nr .m{color:var(--ink);white-space:nowrap}
+.keyline{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;color:var(--mut)}
+.keyline span{display:flex;align-items:center;gap:6px}
+@media(max-width:600px){.nr{grid-template-columns:minmax(0,1fr)}.scr{min-height:600px}.dev{border-radius:28px;padding:8px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.k:active{transform:none}}
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1>Контрпример</h1>
+<p>Прототип тренажёра теории: соберите определение или ответьте на вопрос о теореме, а на ошибку получите контрпример, проверенный вычислением.</p>
+</div>
+<div class="today" id="today"></div>
+</header>
+
+<main>
+<section class="stage" aria-label="Прототип">
+<div class="dev"><div class="scr" id="scr"></div></div>
+</section>
+
+<section class="notes" aria-label="Заметки для команды">
+<div class="nr"><h2>Как пройти</h2><ol>
+<li>Нажмите «Начать». Сегодняшняя сессия — три карточки, около трёх минут.</li>
+<li>Ошибайтесь нарочно. В пределе функции поставьте <span class="m">∃δ</span> перед <span class="m">∀ε</span>. В фундаментальной последовательности выберите разность соседних членов.</li>
+<li>Откройте «Темы»: там все семь карточек, любую можно пройти отдельно. Статусы меняются по вашим ответам.</li>
+</ol></div>
+<div class="nr"><h2>Что внутри</h2><ul>
+<li>Пять определений: предел последовательности, фундаментальная последовательность, ограниченность функции, предел функции, равномерная непрерывность.</li>
+<li>Две теоремы: Вейерштрасса об ограниченности и Ролля.</li>
+<li>Собранная формула разбирается по признакам: какие стоят кванторы, в каком порядке, какое выбрано условие, куда смотрит <span class="m">⇒</span>.</li>
+<li>22 типичные ошибки в пяти определениях. Для каждой — контрпример с графиком.</li>
+<li>Перед показом контрпример проверяется в браузере подстановкой чисел. Если проверка не прошла, он не показывается.</li>
+<li>Кнопка «Подсказка» на экране сборки — добавлена после отзывов четырёх студентов ИУ5: её просили для тех, кому тема даётся трудно.</li>
+<li>Формулу, которой нет в каталоге, прототип называет нераспознанной, а не угадывает. Попробуйте в пределе функции поставить <span class="m">∀x</span> перед <span class="m">∃δ</span>.</li>
+</ul></div>
+<div class="nr"><h2>Что упрощено</h2><ul>
+<li>Проверка — подстановка нескольких значений, а не доказательство. В продукте её делает SymPy на сервере.</li>
+<li>Интервалы повторения — упрощённая схема (1, 2, 4 или 8 дней), а не настоящий планировщик FSRS.</li>
+<li>Курс, дата РК-3 и статусы тем, которые вы ещё не проходили, — пример. Между визитами ничего не сохраняется.</li>
+<li>В продукте это Telegram Mini App; здесь тот же экран в браузере.</li>
+</ul></div>
+<div class="nr"><h2>Принципы</h2><ul>
+<li><b>Только нужное:</b> то, что спросят на рубежном контроле.</li>
+<li><b>Честно:</b> «не распознано» вместо догадки; непроверенный контрпример не показывается.</li>
+<li><b>Спокойно:</b> без серий, значков, звуков и анимации.</li>
+<li><b>Понятно:</b> рядом с каждой лампой — слово, которое называет её состояние.</li>
+<li><b>Один сигнальный цвет:</b> оранжевый — только для внимания и ошибок.</li>
+</ul></div>
+<div class="nr"><h2>Лампы</h2><div class="keyline"><span><i class="dot ok"></i>уверенно</span><span><i class="dot due"></i>пора повторить</span><span><i class="dot err"></i>ошибка</span><span><i class="dot"></i>не начато</span></div></div>
+</section>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const now=new Date();
+const plus=n=>{const d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+n);return d.toLocaleDateString('ru-RU',{day:'numeric',month:'long'})};
+const days=n=>n===1?'завтра':`через ${n} ${n<5?'дня':'дней'}`;
+const lt=s=>s.replace(/</g,'&lt;');
+const RK=9;
+$('#today').innerHTML=`${now.toLocaleDateString('ru-RU',{weekday:'long'})}<b>${plus(0)}</b>`;
+
+/* plot: x/y ranges and layers (strip, band, fn, sq, pt, tx) */
+let pid=0;
+function plot(p){
+  const W=320,H=190,g=12,[x0,x1]=p.x,[y0,y1]=p.y,id='c'+(pid++);
+  const X=x=>g+(x-x0)/(x1-x0)*(W-2*g),Y=y=>H-g-(y-y0)/(y1-y0)*(H-2*g);
+  let s=`<svg class="pl" viewBox="0 0 ${W} ${H}" role="img" aria-label="${p.lab}"><defs><clipPath id="${id}"><rect x="${g}" y="${g}" width="${W-2*g}" height="${H-2*g}"/></clipPath></defs><g clip-path="url(#${id})">`;
+  for(const L of p.L)if(L.strip)s+=`<rect x="${X(L.strip[0])}" y="${g}" width="${X(L.strip[1])-X(L.strip[0])}" height="${H-2*g}" fill="var(--line)"/>`;
+  if(y0<0&&y1>0)s+=`<line x1="${g}" x2="${W-g}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-width=".75"/>`;
+  if(x0<0&&x1>0)s+=`<line y1="${g}" y2="${H-g}" x1="${X(0)}" x2="${X(0)}" stroke="var(--mut)" stroke-width=".75"/>`;
+  for(const L of p.L){
+    if(L.band!==undefined)for(const b of [L.band,-L.band])s+=`<line x1="${g}" x2="${W-g}" y1="${Y(b)}" y2="${Y(b)}" stroke="${L.c||'var(--mut)'}" stroke-dasharray="4 4"/>`;
+    if(L.fn){
+      const n=L.n||300,a=L.from??x0,b=L.to??x1;let d='',pen=false,py=0;
+      for(let i=0;i<=n;i++){
+        const x=a+(b-a)*i/n,y=L.fn(x);
+        if(!isFinite(y)||(pen&&Math.abs(y-py)>(y1-y0)/2)){pen=false;if(!isFinite(y))continue}
+        d+=(pen?'L':'M')+X(x).toFixed(1)+' '+Y(y).toFixed(1);pen=true;py=y;
+      }
+      s+=`<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="${L.thin?1:1.75}" stroke-linejoin="round"/>`;
+    }
+    if(L.sq)for(let n=1;n<=L.N;n++){const y=L.sq(n);s+=`<circle cx="${X(n).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="2.6" fill="var(--ink)"/>`}
+  }
+  s+='</g>';
+  for(const L of p.L){
+    if(L.pt)s+=`<circle cx="${X(L.pt[0])}" cy="${Y(L.pt[1])}" r="4.5" fill="${L.open?'var(--panel)':L.sig?'var(--sig)':'var(--ink)'}" stroke="${L.sig?'var(--sig)':'var(--ink)'}" stroke-width="1.5"/>`;
+    if(L.tx)s+=`<text x="${X(L.tx[0])}" y="${Y(L.tx[1])}" text-anchor="${L.a||'start'}">${L.tx[2]}</text>`;
+  }
+  return s+'</svg>';
+}
+
+/* definitions: keys, the right quantifier order and kinds, and a catalogue of known mistakes.
+   Every counterexample carries a numeric check (v) that runs before it is shown. */
+const q=(id,l,v,k)=>({id,l,v,q:k}),b=(id,l,r,o={})=>({id,l,r,...o});
+const D=[1,.1,.01,.001],Dt='δ = 1; 0,1; 0,01; 0,001',NS=[1,10,100,1000],Nt='N = 1; 10; 100; 1000';
+const SIG='var(--sig)',alt=n=>(-1)**n;
+const a_n='<i>a</i><sub><i>n</i></sub>',x1='<i>x</i><sub>1</sub>',x2='<i>x</i><sub>2</sub>';
+const DEF={
+limseq:{n:'Предел последовательности',
+  h:`Число <i>A</i> — предел последовательности (${a_n}), если`,
+  Q:[q('aE','∀ε > 0','E','A'),q('eE','∃ε > 0','E','E'),q('eN','∃N','N','E'),q('aN','∀N','N','A'),q('an','∀n > N','n','A'),q('xn','∃n > N','n','E')],
+  B:[b('sq','|a<sub>n</sub> − A| &lt; ε','y')],
+  o:['E','N','n'],k:{E:'A',N:'E',n:'A'},
+  tip:'Что выбирают первым: точность ε или номер <i>N</i>? И неравенство нужно для одного члена после <i>N</i> или для всех?',
+  ok:'ε задают первым, номер <i>N</i> подбирают под него, а неравенство должно выполняться для всех членов после <i>N</i>.',
+  hint:{'ord:EN':'порядка кванторов при ε и N','ord:Nn':'места квантора при n',EQ:'квантора при ε',NQ:'квантора при N',nQ:'квантора при n'},
+  cat:{
+    'ord:EN':{t:'Кванторы при ε и N поменялись местами',
+      x:`Последовательность ${a_n} = 1/<i>n</i> стремится к 0, но по вашему определению — нет. Какое <i>N</i> ни возьмите, при ε = 1/(2(<i>N</i> + 1)) член с номером <i>N</i> + 1 отстоит от 0 на 2ε. Ваша версия принимает только последовательности, постоянные с какого-то номера.`,
+      p:{x:[0,21],y:[-.25,1.05],lab:'Члены 1/n, полоса ε и член с номером N + 1',L:[{strip:[4.5,21]},{band:.1,c:SIG},{sq:n=>1/n,N:20},{pt:[5,.2],sig:1},{tx:[5.7,.32,'N = 4, n = 5']}]},
+      v:()=>NS.every(N=>{const e=1/(2*(N+1)),n=N+1;return n>N&&!(Math.abs(1/n-0)<e)}),
+      vt:`при ${Nt} член с номером N + 1 равен 2ε при ε = 1/(2(N + 1)).`},
+    EQ:{t:'При ε стоит ∃ вместо ∀',
+      x:`Вам хватает одного ε. ${a_n} = (−1)<sup><i>n</i></sup> не имеет предела, но по вашей версии её предел — 0: при ε = 2 все члены отстоят от 0 на 1 &lt; 2.`,
+      p:{x:[0,21],y:[-2.4,2.4],lab:'Члены (−1)^n и полоса ширины ε = 2',L:[{band:2,c:SIG},{sq:alt,N:20},{tx:[.8,2.12,'ε = 2']}]},
+      v:()=>{for(let n=1;n<=1000;n++)if(!(Math.abs(alt(n)-0)<2))return false;return NS.every(N=>alt(2*N+2)===1&&alt(2*N+1)===-1)},
+      vt:`первые 1000 членов отстоят от 0 на 1 < 2; при ${Nt} дальше N есть и 1, и −1, значит, предела нет.`},
+    NQ:{t:'При N стоит ∀ вместо ∃',
+      x:`Вы требуете неравенство начиная с любого номера, даже с первого. ${a_n} = 1/<i>n</i> стремится к 0, но при ε = 1/4 и <i>N</i> = 1 член с номером 2 равен 1/2 и не меньше ε.`,
+      p:{x:[0,21],y:[-.3,1.05],lab:'Члены 1/n и полоса ε = 1/4',L:[{band:.25,c:SIG},{sq:n=>1/n,N:20},{pt:[2,.5],sig:1},{tx:[2.8,.58,'n = 2']}]},
+      v:()=>!(Math.abs(1/2-0)<1/4),vt:'при ε = 1/4, N = 1, n = 2: |1/2 − 0| = 1/2 ≥ 1/4.'},
+    nQ:{t:'При n стоит ∃ вместо ∀',
+      x:`Вашей версии хватает одного близкого члена для каждого ε. ${a_n} = (−1)<sup><i>n</i></sup> не имеет предела, но по вашей версии её предел — 1: при любом ε подходит член с номером 2, он равен 1.`,
+      p:{x:[0,21],y:[-1.4,1.4],lab:'Члены (−1)^n, член с номером 2 отмечен',L:[{sq:alt,N:20},{pt:[2,1],sig:1},{tx:[2.8,1.12,'n = 2']}]},
+      v:()=>D.every(e=>Math.abs(alt(2)-1)<e)&&NS.every(N=>alt(2*N+1)===-1),
+      vt:'при ε = 1; 0,1; 0,01; 0,001 член с номером 2 даёт |1 − 1| = 0 < ε; при этом дальше любого N есть члены, равные −1.'}
+  }},
+cauchy:{n:'Фундаментальная последовательность',
+  h:`Последовательность (${a_n}) фундаментальна, если`,
+  Q:[q('aE','∀ε > 0','E','A'),q('eE','∃ε > 0','E','E'),q('eN','∃N','N','E'),q('aN','∀N','N','A'),q('anm','∀n, m > N','n','A'),q('an','∀n > N','n','A')],
+  B:[b('cm','|a<sub>n</sub> − a<sub>m</sub>| &lt; ε','y',{needs:'anm'}),b('nb','|a<sub>n+1</sub> − a<sub>n</sub>| &lt; ε','y',{dev:'nb'})],
+  o:['E','N','n'],k:{E:'A',N:'E',n:'A'},
+  tip:'Сравнивают только соседние члены или любые два после <i>N</i>? И что выбирают раньше: ε или <i>N</i>?',
+  ok:'Близки любые два члена после <i>N</i>, а не только соседние. По критерию Коши это равносильно сходимости.',
+  hint:{nb:'условия: соседние члены или любые два','ord:EN':'порядка кванторов при ε и N','ord:Nn':'места квантора при n',EQ:'квантора при ε',NQ:'квантора при N'},
+  cat:{
+    nb:{t:'Соседние члены вместо любых двух',
+      x:`Близость соседних членов не делает последовательность фундаментальной. ${a_n} = √<i>n</i>: разность соседних членов 1/(√(<i>n</i> + 1) + √<i>n</i>) стремится к 0, и ваша версия выполнена. Но при ε = 1/2 для любого <i>N</i> члены с номерами <i>n</i> = <i>N</i> + 1 и <i>m</i> = 4<i>n</i> отличаются на √<i>n</i> ≥ 1.`,
+      p:{x:[0,41],y:[0,7],lab:'Члены корня из n, отмечены номера 4 и 16',L:[{sq:n=>Math.sqrt(n),N:40},{pt:[4,2],sig:1},{pt:[16,4],sig:1},{tx:[4,2.9,'n = 4'],a:'middle'},{tx:[16,4.9,'m = 16'],a:'middle'}]},
+      v:()=>[.1,.01,.001].every(e=>{const N=Math.ceil(1/(4*e*e));for(let n=N+1;n<=N+2000;n++)if(!(Math.sqrt(n+1)-Math.sqrt(n)<e))return false;return true})&&NS.every(N=>{const n=N+1;return Math.abs(Math.sqrt(4*n)-Math.sqrt(n))>=1}),
+      vt:`для ε = 0,1; 0,01; 0,001 при N = 1/(4ε²) соседние члены отличаются меньше чем на ε (2000 членов после N); при ${Nt} члены с номерами N + 1 и 4(N + 1) отличаются не меньше чем на 1.`},
+    'ord:EN':{t:'Кванторы при ε и N поменялись местами',
+      x:`${a_n} = 1/<i>n</i> фундаментальна, но по вашей версии — нет. Какое <i>N</i> ни возьмите, при ε = 1/(2(<i>N</i> + 1)(<i>N</i> + 2)) члены с номерами <i>N</i> + 1 и <i>N</i> + 2 отличаются на 2ε. Ваша версия принимает только последовательности, постоянные с какого-то номера.`,
+      p:{x:[0,21],y:[-.1,1.05],lab:'Члены 1/n, отмечены два соседних члена после N',L:[{sq:n=>1/n,N:20},{pt:[4,.25],sig:1},{pt:[5,.2],sig:1},{tx:[6,.36,'N = 3: n = 4, m = 5']}]},
+      v:()=>NS.every(N=>{const e=1/(2*(N+1)*(N+2));return !(Math.abs(1/(N+1)-1/(N+2))<e)}),
+      vt:`при ${Nt} члены с номерами N + 1 и N + 2 отличаются на 2ε при ε = 1/(2(N + 1)(N + 2)).`},
+    EQ:{t:'При ε стоит ∃ вместо ∀',
+      x:`Вам хватает одного ε. ${a_n} = (−1)<sup><i>n</i></sup> не фундаментальна: соседние члены всегда отличаются на 2. Но по вашей версии подходит: при ε = 3 любые два члена отличаются меньше чем на 3.`,
+      p:{x:[0,21],y:[-3.4,3.4],lab:'Члены (−1)^n и полоса ширины ε = 3',L:[{band:3,c:SIG},{sq:alt,N:20},{tx:[.8,3.12,'ε = 3']}]},
+      v:()=>{for(let n=1;n<200;n++)for(let m=1;m<200;m+=7)if(!(Math.abs(alt(n)-alt(m))<3))return false;return NS.every(N=>Math.abs(alt(2*N+1)-alt(2*N+2))===2)},
+      vt:`пары членов до номера 200 отличаются меньше чем на 3; при ${Nt} члены с номерами 2N + 1 и 2N + 2 отличаются на 2.`},
+    NQ:{t:'При N стоит ∀ вместо ∃',
+      x:`Вы требуете неравенство начиная с любого номера. ${a_n} = 1/<i>n</i> фундаментальна, но при ε = 1/10 и <i>N</i> = 1 члены с номерами 2 и 3 отличаются на 1/6.`,
+      p:{x:[0,21],y:[-.1,1.05],lab:'Члены 1/n, отмечены номера 2 и 3',L:[{sq:n=>1/n,N:20},{pt:[2,.5],sig:1},{pt:[3,1/3],sig:1},{tx:[3.8,.55,'n = 2, m = 3']}]},
+      v:()=>!(Math.abs(1/2-1/3)<1/10),vt:'при ε = 1/10, N = 1: |1/2 − 1/3| = 1/6 ≥ 1/10.'}
+  }},
+bounded:{n:'Ограниченность функции',
+  h:'Функция <i>f</i> ограничена на множестве <i>X</i>, если',
+  Q:[q('eM','∃M > 0','M','E'),q('aM','∀M > 0','M','A'),q('aX','∀x ∈ X','X','A'),q('eX','∃x ∈ X','X','E')],
+  B:[b('bd','|f(x)| ≤ M','y')],
+  o:['M','X'],k:{M:'E',X:'A'},
+  tip:'Одно <i>M</i> на всё множество или своё для каждой точки? От этого зависит, какой квантор стоит первым.',
+  ok:'Одно <i>M</i> на всё множество: сначала выбирают <i>M</i>, потом проверяют каждую точку.',
+  hint:{'ord:MX':'порядка кванторов при M и x',MQ:'квантора при M',XQ:'квантора при x'},
+  cat:{
+    'ord:MX':{t:'Кванторы при M и x поменялись местами',
+      x:'Под такую версию подходит любая функция: для каждой точки своё <i>M</i> = |<i>f</i>(<i>x</i>)| + 1. Например, <i>f</i>(<i>x</i>) = 1/<i>x</i> на <i>X</i> = (0, 1) не ограничена, ведь <i>f</i>(1/<i>n</i>) = <i>n</i>, но ваше определение её пропускает.',
+      p:{x:[0,1],y:[0,12],lab:'График 1/x на интервале от 0 до 1',L:[{fn:x=>1/x,from:.075},{pt:[.5,2]},{pt:[.25,4]},{pt:[.125,8],sig:1},{tx:[.17,8.3,'f(1/8) = 8']}]},
+      v:()=>[.5,.1,.001].every(x=>Math.abs(1/x)<=Math.abs(1/x)+1)&&[10,100,1000].every(K=>1/(1/(K+1))>K),
+      vt:'в точках 0,5; 0,1; 0,001 оценка с M = |f(x)| + 1 выполнена; для M = 10; 100; 1000 нашлась точка 1/(M + 1), где f больше M.'},
+    MQ:{t:'При M стоит ∀ вместо ∃',
+      x:'Вы требуете оценку для любого <i>M</i>, даже очень маленького. Тогда подходит только <i>f</i> = 0. Функция <i>f</i>(<i>x</i>) = 1 ограничена, но при <i>M</i> = 1/2 неравенство |<i>f</i>(<i>x</i>)| ≤ <i>M</i> неверно.',
+      p:{x:[-2,2],y:[-1.4,1.4],lab:'Постоянная функция 1 и уровень M = 1/2',L:[{band:.5,c:SIG},{fn:()=>1},{tx:[-1.9,.62,'M = 1/2']}]},
+      v:()=>!(Math.abs(1)<=.5),vt:'|1| = 1 больше M = 1/2.'},
+    XQ:{t:'При x стоит ∃ вместо ∀',
+      x:'Вашей версии хватает одной точки. <i>f</i>(<i>x</i>) = 1/<i>x</i> на (0, 1) не ограничена, но при <i>x</i> = 1/2 и <i>M</i> = 2 неравенство |<i>f</i>(<i>x</i>)| ≤ <i>M</i> выполнено.',
+      p:{x:[0,1],y:[0,12],lab:'График 1/x и точка x = 1/2',L:[{fn:x=>1/x,from:.075},{pt:[.5,2],sig:1},{tx:[.55,2.9,'x = 1/2']}]},
+      v:()=>Math.abs(1/.5)<=2&&[10,100,1000].every(K=>1/(1/(K+1))>K),vt:'f(1/2) = 2 ≤ 2; для M = 10; 100; 1000 нашлась точка, где f больше M.'}
+  }},
+limf:{n:'Предел функции по Коши',
+  h:'Число <i>L</i> — предел функции <i>f</i>(<i>x</i>) при <i>x</i> → <i>a</i>, если',
+  Q:[q('aE','∀ε > 0','E','A'),q('eE','∃ε > 0','E','E'),q('eD','∃δ > 0','D','E'),q('aD','∀δ > 0','D','A'),q('aX','∀x','X','A'),q('eX','∃x','X','E')],
+  B:[b('cP','0 &lt; |x − a| &lt; δ','c'),b('cN','|x − a| &lt; δ','c',{dev:'cond'}),b('fy','|f(x) − L| &lt; ε','y')],
+  imp:1,o:['E','D','X'],k:{E:'A',D:'E',X:'A'},
+  tip:'Кто выбирает первым: тот, кто задаёт точность ε, или тот, кто подбирает δ? И нужна ли в условии сама точка <i>a</i>?',
+  ok:'ε задают первым, δ подбирают под него. Условие 0 &lt; |<i>x</i> − <i>a</i>| убирает саму точку <i>a</i>: предел не зависит от <i>f</i>(<i>a</i>).',
+  hint:{'ord:ED':'порядка кванторов при ε и δ','ord:DX':'места квантора при x',cond:'условия на x: нужно ли 0 <',XQ:'квантора при x',impl:'направления ⇒',EQ:'квантора при ε',DQ:'квантора при δ'},
+  cat:{
+    'ord:ED':{t:'Кванторы при ε и δ поменялись местами',
+      x:'<i>f</i>(<i>x</i>) = <i>x</i> при <i>a</i> = 0 имеет предел 0, но по вашему определению — нет. Какое δ ни возьмите, при ε = δ/2 и <i>x</i> = δ/2 неравенство |<i>f</i>(<i>x</i>) − 0| &lt; ε не выполняется. Ваша версия принимает только функции, постоянные рядом с <i>a</i>.',
+      p:{x:[-1,1],y:[-1,1],lab:'График f(x) = x, полоса δ и границы ε',L:[{strip:[-.5,.5]},{band:.25,c:SIG},{fn:x=>x},{pt:[.25,.25],sig:1},{tx:[.3,.5,'x = δ/2']}]},
+      v:()=>D.every(d=>{const x=d/2,e=d/2;return 0<Math.abs(x)&&Math.abs(x)<d&&!(Math.abs(x)<e)}),
+      vt:`при ${Dt} точка x = δ/2 лежит в окрестности, а |f(x) − 0| = ε, не меньше ε.`},
+    cond:{t:'Пропало условие 0 < |x − a|',
+      x:'Ваше определение проверяет и саму точку <i>a</i>. Функция <i>f</i>(<i>x</i>) = 0 при <i>x</i> ≠ 0 и <i>f</i>(0) = 1 имеет предел 0 при <i>x</i> → 0, но по вашей версии — нет: <i>x</i> = 0 попадает в любую окрестность, а |<i>f</i>(0) − 0| = 1 ≥ ε при ε = 1/2. Предел не зависит от значения в самой точке.',
+      p:{x:[-1,1],y:[-.6,1.4],lab:'Функция равна нулю везде, кроме точки 0, где она равна 1',L:[{strip:[-.5,.5]},{band:.5,c:SIG},{fn:()=>0},{pt:[0,0],open:1},{pt:[0,1],sig:1},{tx:[.08,1.05,'f(0) = 1']}]},
+      v:()=>{const f=x=>x===0?1:0;return D.every(d=>Math.abs(0)<d&&!(Math.abs(f(0)-0)<.5))},
+      vt:`при ${Dt} точка x = 0 удовлетворяет |x − 0| < δ, а |f(0) − 0| = 1 ≥ 1/2.`},
+    XQ:{t:'При x стоит ∃ вместо ∀',
+      x:'Вашей версии хватает одной точки, а с импликацией — даже точки вне окрестности: там условие ложно, и импликация верна сама собой. Поэтому по ней любое число — предел любой функции. Например, <i>f</i>(<i>x</i>) = sin(1/<i>x</i>) не имеет предела при <i>x</i> → 0, а ваше определение подтверждает и <i>L</i> = 0, и <i>L</i> = 5.',
+      p:{x:[-1,1],y:[-1.4,1.4],lab:'График sin(1/x), нули отмечены',L:[{fn:x=>x===0?NaN:Math.sin(1/x),n:1800,thin:1},{pt:[1/Math.PI,0],sig:1},{pt:[1/(2*Math.PI),0],sig:1},{pt:[-1/Math.PI,0],sig:1},{tx:[.36,-1.05,'x = 1/(πn)']}]},
+      v:()=>D.every(d=>{const x=d+1;return !(0<Math.abs(x)&&Math.abs(x)<d)})&&D.every(d=>{const n=Math.ceil(1/(Math.PI*d))+1,x=1/(Math.PI*n);return x>0&&x<d&&Math.abs(Math.sin(1/x))<1e-9}),
+      vt:`при ${Dt} точка x = δ + 1 делает условие ложным, какое бы L ни взять; точка x = 1/(πn) < δ даёт sin(1/x) = 0.`},
+    impl:{t:'Условие и вывод поменялись местами',
+      x:'<i>f</i>(<i>x</i>) = 0 имеет предел 0 при <i>x</i> → 0, но по вашей версии — нет: при <i>x</i> = δ + 1 неравенство |<i>f</i>(<i>x</i>) − 0| = 0 &lt; ε выполнено, а <i>x</i> лежит вне окрестности. Ваша версия требует, чтобы <i>f</i> была близка к <i>L</i> только рядом с <i>a</i>.',
+      p:{x:[-3,3],y:[-1.5,1.5],lab:'Постоянная функция ноль и точка вне окрестности',L:[{strip:[-.5,.5]},{band:.5},{fn:()=>0},{pt:[1.5,0],sig:1},{tx:[1.5,.75,'x = δ + 1'],a:'middle'}]},
+      v:()=>D.every(d=>{const x=d+1;return Math.abs(0-0)<.5&&!(0<Math.abs(x)&&Math.abs(x)<d)}),
+      vt:`при ${Dt} и ε = 1/2 точка x = δ + 1 даёт |f(x) − 0| < ε, но не лежит в окрестности.`},
+    EQ:{t:'При ε стоит ∃ вместо ∀',
+      x:'Вам хватает одного ε. Функция sgn <i>x</i> не имеет предела при <i>x</i> → 0: справа она равна 1, слева −1. Но по вашей версии предел равен 0: при ε = 2 неравенство |sgn <i>x</i> − 0| = 1 &lt; 2 верно для всех <i>x</i> ≠ 0.',
+      p:{x:[-1,1],y:[-2.4,2.4],lab:'График sgn x и полоса ширины ε = 2',L:[{band:2,c:SIG},{fn:x=>x>0?1:NaN,from:.001},{fn:x=>x<0?-1:NaN,to:-.001},{pt:[0,1],open:1},{pt:[0,-1],open:1},{tx:[-.95,2.12,'ε = 2']}]},
+      v:()=>[-.5,-.01,.01,.5].every(x=>Math.abs(Math.sign(x)-0)<2)&&Math.sign(.001)!==Math.sign(-.001),
+      vt:'при x = ±0,5 и ±0,01 значение |sgn x − 0| = 1 < 2; справа и слева от нуля значения разные, значит, предела нет.'},
+    DQ:{t:'При δ стоит ∀ вместо ∃',
+      x:'Вы требуете неравенство для любого δ, даже огромного. <i>f</i>(<i>x</i>) = <i>x</i> имеет предел 0 при <i>x</i> → 0, но при δ = 10, <i>x</i> = 5 и ε = 1 ваша версия нарушается: 0 &lt; 5 &lt; 10, а |5 − 0| = 5 не меньше 1.',
+      p:{x:[-6,6],y:[-6,6],lab:'График f(x) = x и точка x = 5',L:[{band:1,c:SIG},{fn:x=>x},{pt:[5,5],sig:1},{tx:[4.7,5,'x = 5'],a:'end'}]},
+      v:()=>{const d=10,x=5,e=1;return 0<x&&x<d&&!(Math.abs(x)<e)},
+      vt:'при δ = 10, x = 5, ε = 1: x в окрестности, а |f(x) − 0| = 5 ≥ 1.'}
+  }},
+unif:{n:'Равномерная непрерывность',
+  h:'Функция <i>f</i> равномерно непрерывна на множестве <i>X</i>, если',
+  Q:[q('aE','∀ε > 0','E','A'),q('eE','∃ε > 0','E','E'),q('eD','∃δ > 0','D','E'),q('aD','∀δ > 0','D','A'),q('a1','∀x<sub>1</sub> ∈ X','1','A'),q('a2','∀x<sub>2</sub> ∈ X','2','A')],
+  B:[b('c','|x<sub>1</sub> − x<sub>2</sub>| &lt; δ','c'),b('y','|f(x<sub>1</sub>) − f(x<sub>2</sub>)| &lt; ε','y')],
+  imp:1,o:['E','D','1','2'],k:{E:'A',D:'E',1:'A',2:'A'},alias:{'ord:D2':'ord:D1'},
+  tip:'Может ли δ зависеть от точки? Если нет, подумайте, где должен стоять квантор при δ относительно точек.',
+  ok:`δ выбирают до точек, поэтому оно одно на всё множество. Если поставить ∀${x1} перед ∃δ, получится обычная непрерывность.`,
+  hint:{'ord:D1':'места кванторов при точках','ord:D2':'места кванторов при точках','ord:ED':'порядка кванторов при ε и δ',impl:'направления ⇒',EQ:'квантора при ε',DQ:'квантора при δ'},
+  cat:{
+    'ord:D1':{t:'Квантор при точке стоит раньше ∃δ',
+      x:`Это определение обычной непрерывности: у вас δ зависит от точки. <i>f</i>(<i>x</i>) = <i>x</i>² непрерывна на ℝ и вашей версии удовлетворяет, но равномерно непрерывной не является. При ε = 1 для любого δ точки ${x1} = 1/δ и ${x2} = 1/δ + δ/2 ближе δ, а значения отличаются на 1 + δ²/4 ≥ 1.`,
+      p:{x:[0,3.2],y:[0,10.5],lab:'Парабола и две близкие точки с далёкими значениями',L:[{strip:[2.5,2.9]},{fn:x=>x*x},{pt:[2.5,6.25],sig:1},{pt:[2.7,7.29],sig:1},{tx:[2.35,8.9,'δ = 0,4: разница 1,04'],a:'end'}]},
+      v:()=>D.every(d=>{const p=1/d,r=1/d+d/2;return Math.abs(p-r)<d&&Math.abs(r*r-p*p)>=1})&&[0,1,10,100].every(p=>[1,.1,.01].every(e=>{const d=Math.min(1,e/(2*Math.abs(p)+1));return [-.999,-.5,.5,.999].every(t=>{const r=p+t*d;return Math.abs(r*r-p*p)<e})})),
+      vt:`при ${Dt} точки 1/δ и 1/δ + δ/2 ближе δ, а значения отличаются не меньше чем на 1; в точках 0; 1; 10; 100 для ε = 1; 0,1; 0,01 подходит δ = min(1, ε/(2|x| + 1)).`},
+    'ord:ED':{t:'Кванторы при ε и δ поменялись местами',
+      x:'<i>f</i>(<i>x</i>) = <i>x</i> равномерно непрерывна на ℝ, но по вашей версии — нет: какое δ ни возьмите, при ε = δ/4 точки 0 и δ/2 ближе δ, а значения отличаются на δ/2 ≥ ε.',
+      p:{x:[-1,1],y:[-1,1],lab:'График f(x) = x, точки 0 и δ/2',L:[{strip:[0,.5]},{band:.125,c:SIG},{fn:x=>x},{pt:[0,0],sig:1},{pt:[.25,.25],sig:1},{tx:[.3,.45,'δ/2']}]},
+      v:()=>D.every(d=>Math.abs(0-d/2)<d&&!(Math.abs(0-d/2)<d/4)),
+      vt:`при ${Dt} точки 0 и δ/2 ближе δ, а значения отличаются на δ/2 ≥ δ/4.`},
+    impl:{t:'Условие и вывод поменялись местами',
+      x:'<i>f</i>(<i>x</i>) = 0 равномерно непрерывна на ℝ, но по вашей версии — нет: точки 0 и δ + 1 дают одинаковые значения, а сами лежат дальше δ.',
+      p:{x:[-3,3],y:[-1.5,1.5],lab:'Постоянная функция ноль и две далёкие точки',L:[{strip:[-.5,.5]},{fn:()=>0},{pt:[0,0],sig:1},{pt:[1.5,0],sig:1},{tx:[1.5,.75,'δ + 1'],a:'middle'}]},
+      v:()=>D.every(d=>Math.abs(0-0)<.5&&!(Math.abs(0-(d+1))<d)),
+      vt:`при ${Dt} и ε = 1/2 точки 0 и δ + 1 дают |f − f| = 0 < ε, но отстоят на δ + 1.`},
+    EQ:{t:'При ε стоит ∃ вместо ∀',
+      x:'<i>f</i>(<i>x</i>) = sin(1/<i>x</i>) на (0, 1) не равномерно непрерывна: сколь угодно близкие точки дают значения 1 и −1. Но по вашей версии подходит: при ε = 3 любые два значения отличаются меньше чем на 3.',
+      p:{x:[0,1],y:[-3.4,3.4],lab:'График sin(1/x) на интервале от 0 до 1 и полоса ε = 3',L:[{band:3,c:SIG},{fn:x=>Math.sin(1/x),from:.002,n:1800,thin:1},{tx:[.5,3.15,'ε = 3'],a:'middle'}]},
+      v:()=>D.every(d=>{const k=Math.ceil(Math.sqrt(1/d))+1,p=1/(Math.PI/2+2*Math.PI*k),r=1/(3*Math.PI/2+2*Math.PI*k);return Math.abs(p-r)<d&&Math.abs(Math.sin(1/p)-Math.sin(1/r))>1.99}),
+      vt:`значения синуса отличаются не больше чем на 2 < 3; при ${Dt} нашлись точки ближе δ со значениями 1 и −1.`},
+    DQ:{t:'При δ стоит ∀ вместо ∃',
+      x:`<i>f</i>(<i>x</i>) = <i>x</i> равномерно непрерывна на ℝ, но при δ = 10, ${x1} = 0, ${x2} = 5 и ε = 1 ваша версия нарушается.`,
+      p:{x:[-6,6],y:[-6,6],lab:'График f(x) = x, точки 0 и 5',L:[{band:1,c:SIG},{fn:x=>x},{pt:[0,0],sig:1},{pt:[5,5],sig:1},{tx:[4.7,5,'5'],a:'end'}]},
+      v:()=>Math.abs(0-5)<10&&!(Math.abs(0-5)<1),vt:'при δ = 10: |0 − 5| < 10, а |f(0) − f(5)| = 5 ≥ 1.'}
+  }}
+};
+for(const d of Object.values(DEF)){d.K={};for(const t of [...d.Q,...d.B,{id:'im',l:'⇒'}])d.K[t.id]=t}
+
+function classify(d,seq){
+  const need=d.o.length+(d.imp?3:1);
+  if(seq.length<need)return{k:'short'};
+  const T=seq.map(id=>d.K[id]),qs=T.slice(0,d.o.length),rest=T.slice(d.o.length);
+  if(!qs.every(t=>t.v)||rest.some(t=>t.v))return{k:'form'};
+  const vars=qs.map(t=>t.v);
+  if(new Set(vars).size!==d.o.length||!d.o.every(v=>vars.includes(v)))return{k:'form'};
+  if(d.imp){if(rest[1].id!=='im'||!rest.some(t=>t.r==='c')||!rest.some(t=>t.r==='y'))return{k:'form'}}
+  else if(rest[0].r!=='y')return{k:'form'};
+  if(rest.some(t=>t.needs&&!seq.includes(t.needs)))return{k:'form',why:'needs'};
+  const dev=[];
+  d.o.forEach((p,i)=>d.o.slice(i+1).forEach(r=>{if(d.k[p]!==d.k[r]&&vars.indexOf(r)<vars.indexOf(p))dev.push('ord:'+p+r)}));
+  qs.forEach(t=>{if(t.q!==d.k[t.v])dev.push(t.v+'Q')});
+  rest.forEach(t=>{if(t.dev)dev.push(t.dev)});
+  if(d.imp&&rest[0].r==='y')dev.push('impl');
+  return dev.length?{k:'dev',dev}:{k:'ok'};
+}
+
+/* theorem cards */
+const WEI={x:'<i>f</i>(<i>x</i>) = 1/<i>x</i> непрерывна на (0, 1), но не ограничена: <i>f</i>(1/<i>n</i>) = <i>n</i>. Теорема Вейерштрасса требует отрезка [<i>a</i>, <i>b</i>], а не интервала.',
+  p:{x:[0,1],y:[0,12],lab:'График 1/x на интервале от 0 до 1',L:[{fn:x=>1/x,from:.075},{pt:[.5,2],sig:1},{pt:[.25,4],sig:1},{pt:[.125,8],sig:1},{tx:[.17,8.3,'f(1/8) = 8']}]},
+  v:()=>[10,100,1000].every(M=>{const x=1/(M+1);return x>0&&x<1&&1/x>M}),
+  vt:'для M = 10; 100; 1000 нашлась точка x = 1/(M + 1) из (0, 1), где f(x) > M.',
+  bad:{sq:'<i>x</i>² на (0, 1) ограничена: 0 &lt; <i>x</i>² &lt; 1. Это не контрпример.',sin:'На (0, π) выполняется 0 &lt; sin <i>x</i> ≤ 1. Это не контрпример.'}};
+const h=1e-6,der=f=>x=>(f(x+h)-f(x-h))/(2*h);
+const kink=f=>[-.5,-.1,.1,.5].every(x=>Math.abs(Math.abs(der(f)(x))-1)<1e-6)&&Math.abs((f(h)-f(0))/h-1)<1e-6&&Math.abs((f(0)-f(-h))/h+1)<1e-6;
+const ROL={
+  ok:{x:'Без этого условия теорема ломается: <i>f</i>(<i>x</i>) = |<i>x</i>| на [−1, 1] непрерывна и <i>f</i>(−1) = <i>f</i>(1), но там, где производная есть, она равна ±1, а в нуле её нет.',
+    p:{x:[-1.1,1.1],y:[-.2,1.2],lab:'График |x| с изломом в нуле',L:[{fn:Math.abs},{pt:[0,0],sig:1},{tx:[.08,.06,'f′(0) нет']}]},
+    v:()=>kink(Math.abs),vt:'численная производная при x = ±0,5 и ±0,1 равна ±1; в нуле левая и правая производные равны −1 и 1.'},
+  zero:{t:'Этого мало',x:'<i>f</i>(<i>x</i>) = |<i>x</i>| − 1 на [−1, 1]: <i>f</i>(−1) = <i>f</i>(1) = 0, но производная нигде не равна нулю, а в нуле её нет.',
+    p:{x:[-1.1,1.1],y:[-1.2,.3],lab:'График |x| − 1',L:[{fn:x=>Math.abs(x)-1},{pt:[0,-1],sig:1},{pt:[-1,0]},{pt:[1,0]}]},
+    v:()=>{const f=x=>Math.abs(x)-1;return f(-1)===0&&f(1)===0&&kink(f)},vt:'f(−1) = f(1) = 0; численная производная при x = ±0,5 и ±0,1 равна ±1; в нуле излом.'},
+  mono:{t:'Верно, но это другая теорема',x:'С таким условием утверждение верно: монотонная функция с <i>f</i>(<i>a</i>) = <i>f</i>(<i>b</i>) постоянна. Но так теряются почти все интересные функции. Нужное условие касается не формы графика, а гладкости.'}
+};
+
+const NAME={...Object.fromEntries(Object.entries(DEF).map(([k,d])=>[k,d.n])),weier:'Теорема Вейерштрасса об ограниченности',rolle:'Теорема Ролля'};
+const ALL=['limseq','cauchy','bounded','limf','unif','weier','rolle'];
+const DAY=['limf','cauchy','rolle'];
+const BASE={limseq:['ok','уверенно · через 6 дней'],bounded:['ok','уверенно · через 3 дня'],unif:['new','не начато'],weier:['due','пора повторить · завтра']};
+
+let S={view:'home',q:[],i:0,seq:[],p:'q',r:null,res:{},miss:{},msg:'',b:'',tip:false};
+
+function dial(sz,done,tot){
+  const c=sz/2,R=c-2,k=sz/220,P=(a,r)=>[(c+r*Math.sin(a*Math.PI/180)).toFixed(1),(c-r*Math.cos(a*Math.PI/180)).toFixed(1)];
+  let s=`<svg class="dial" viewBox="0 0 ${sz} ${sz}" width="${sz}" height="${sz}" aria-hidden="true"><circle cx="${c}" cy="${c}" r="${R}" fill="var(--page)" stroke="var(--line)"/>`;
+  for(let i=0;i<60;i++){const mj=i%5===0;if(!mj&&sz<100)continue;const [a,b2]=P(i*6,R-5*k),[e,f]=P(i*6,R-(mj?16:10)*k);s+=`<line x1="${a}" y1="${b2}" x2="${e}" y2="${f}" stroke="var(--text)" stroke-width="${(mj?2.5:1)*k}"/>`}
+  for(let j=0;j<tot;j++){const r=R*.6,s0=j*360/tot+5,s1=(j+1)*360/tot-5,[a,b2]=P(s0,r),[e,f]=P(s1,r);s+=`<path d="M${a} ${b2}A${r} ${r} 0 ${s1-s0>180?1:0} 1 ${e} ${f}" fill="none" stroke="${j<done?'var(--ink)':'var(--line)'}" stroke-width="${9*k}" stroke-linecap="round"/>`}
+  const [hx,hy]=P(done/tot*360,R*.84),[tx,ty]=P(done/tot*360+180,R*.16);
+  return s+`<line x1="${tx}" y1="${ty}" x2="${hx}" y2="${hy}" stroke="var(--sig)" stroke-width="${Math.max(1.5,2*k)}" stroke-linecap="round"/><circle cx="${c}" cy="${c}" r="${Math.max(3,6*k)}" fill="var(--sig)"/></svg>`;
+}
+const key=(act,txt,o={})=>`<button class="k${o.cls?' '+o.cls:''}" data-act="${act}"${o.v!==undefined?` data-v="${o.v}"`:''}${o.dis?' disabled':''}${o.pr!==undefined?` aria-pressed="${o.pr}"`:''}>${o.dot?'<i class="d"></i>':''}${txt}</button>`;
+const ver=c=>c.v()?`<p class="ver">✓ Проверено в браузере: ${lt(c.vt)}</p>`:null;
+function cx(c,title){const v=ver(c);return v?`<h3><i class="dot err"></i>${lt(title)}</h3><p>${c.x}</p>${plot(c.p)}${v}`:'<h3>Проверка не прошла</h3><p>Контрпример не показан: он не подтвердился вычислением.</p>'}
+const rateKeys=()=>`<p class="lbl">Насколько легко было?</p><div class="pad">${key('rate','Трудно<br>2 дня',{v:2})}${key('rate','Хорошо<br>4 дня',{v:4})}${key('rate','Легко<br>8 дней',{v:8})}</div>`;
+const again=`<div class="two">${key('fix','Исправить')}${key('rate','Дальше · завтра',{v:1})}</div>`;
+function state(id){
+  const r=S.res[id];
+  if(r)return r.first?['ok',`уверенно · ${days(r.d)}`]:['err','ошибка · повторить завтра'];
+  if(DAY.includes(id))return['due','пора повторить · сегодня'];
+  return BASE[id];
+}
+
+function cardDef(id){
+  const d=DEF[id],need=d.o.length+(d.imp?3:1),full=S.seq.length>=need;
+  const shown=S.seq.map((t,i)=>(i===d.o.length?'<span>:</span>':'')+`<span>${d.K[t].l}</span>`).join('')+'<span class="ph">·</span>'.repeat(Math.max(0,need-S.seq.length));
+  let h=`<p class="lbl">Соберите определение</p><h2>${d.h}</h2><div class="fx" aria-live="polite">${shown}</div>`;
+  if(S.p==='q'){
+    const tk=t=>key('tok',t.l,{v:t.id,dis:S.seq.includes(t.id)||full});
+    const ctl=key('back','⌫ Стереть',{dis:!S.seq.length})+key('check','Проверить',{dot:1,dis:!full});
+    h+=`<div class="pad" style="--c:${d.Q.length%3?2:3}">${d.Q.map(tk).join('')}</div><div class="col">${d.B.map(tk).join('')}</div>`;
+    h+=d.imp?`<div class="pad">${tk(d.K.im)}${ctl}</div>`:`<div class="two">${ctl}</div>`;
+    h+=key('tip',S.tip?'Скрыть подсказку':'Подсказка',{cls:'s',pr:!!S.tip});
+    if(S.tip)h+=`<p class="ver">Подсказка: ${d.tip}</p>`;
+    if(S.msg)h+=`<p class="ver">${S.msg}</p>`;
+    return h;
+  }
+  const r=S.r;
+  if(r.k==='ok')return h+`<div class="res"><h3><i class="dot ok"></i>Верно</h3><p>${d.ok}</p>${rateKeys()}</div>`;
+  const first=r.dev[0],hint=lt(d.hint[first]||'формулы');
+  if(r.dev.length>1)return h+`<div class="res"><h3><i class="dot err"></i>${r.dev.length} ${r.dev.length<5?'отличия':'отличий'} от определения</h3><p>Прототип разбирает ошибки по одной, чтобы контрпример точно подходил к вашей формуле. Начните с ${hint}.</p>${again}</div>`;
+  const m=d.cat[(d.alias&&d.alias[first])||first];
+  if(!m)return h+`<div class="res"><h3><i class="dot"></i>Не распознано</h3><p>Такой формулировки нет в каталоге прототипа, поэтому контрпример не показан. Начните с ${hint} или спросите преподавателя.</p>${again}</div>`;
+  return h+`<div class="res">${cx(m,m.t)}${again}</div>`;
+}
+function cardWei(){
+  let h=`<p class="lbl">Верно ли утверждение?</p><div class="st">Если функция <i>f</i> непрерывна на интервале (<i>a</i>, <i>b</i>), то она ограничена на этом интервале.</div>`;
+  if(S.p==='q')return h+`<div class="two">${key('a1','Верно',{v:'y'})}${key('a1','Неверно',{v:'n'})}</div>`;
+  if(S.p==='cx')return h+`<div class="res">${cx(WEI,'Неверно, и вот почему')}${key('rate','Дальше · завтра',{v:1})}</div>`;
+  if(S.p==='pick'||S.p==='bad'){
+    h+=`<p>Так и есть. Какая функция это показывает?</p><div class="col">${key('p1','<i>f</i>(<i>x</i>) = <i>x</i>² на (0, 1)',{v:'sq'})}${key('p1','<i>f</i>(<i>x</i>) = 1/<i>x</i> на (0, 1)',{v:'inv'})}${key('p1','<i>f</i>(<i>x</i>) = sin <i>x</i> на (0, π)',{v:'sin'})}</div>`;
+    if(S.p==='bad')h+=`<div class="res"><h3><i class="dot err"></i>Не подходит</h3><p>${WEI.bad[S.b]}</p></div>`;
+    return h;
+  }
+  return h+`<div class="res"><h3><i class="dot ok"></i>Верно</h3><p>${WEI.x}</p>${plot(WEI.p)}${ver(WEI)||''}${rateKeys()}</div>`;
+}
+function cardRol(){
+  let h=`<p class="lbl">Чего не хватает?</p><div class="st">Если <i>f</i> непрерывна на [<i>a</i>, <i>b</i>], <i>f</i>(<i>a</i>) = <i>f</i>(<i>b</i>) и <span style="color:var(--sig)">…</span>, то найдётся <i>c</i> ∈ (<i>a</i>, <i>b</i>), где <i>f</i>′(<i>c</i>) = 0.</div>`;
+  if(S.p!=='ok')h+=`<div class="col">${key('a2','<i>f</i>(<i>a</i>) = <i>f</i>(<i>b</i>) = 0',{v:'zero'})}${key('a2','<i>f</i> дифференцируема на (<i>a</i>, <i>b</i>)',{v:'ok'})}${key('a2','<i>f</i> монотонна на [<i>a</i>, <i>b</i>]',{v:'mono'})}</div>`;
+  if(S.p==='zero')h+=`<div class="res">${cx(ROL.zero,ROL.zero.t)}</div>`;
+  if(S.p==='mono')h+=`<div class="res"><h3><i class="dot due"></i>${ROL.mono.t}</h3><p>${ROL.mono.x}</p></div>`;
+  if(S.p==='ok')h+=`<div class="res"><h3><i class="dot ok"></i>Верно: <i>f</i> дифференцируема на (<i>a</i>, <i>b</i>)</h3><p>${ROL.ok.x}</p>${plot(ROL.ok.p)}${ver(ROL.ok)||''}${rateKeys()}</div>`;
+  return h;
+}
+const card=id=>DEF[id]?cardDef(id):id==='weier'?cardWei():cardRol();
+
+const item=(id,btn)=>{const[st,w]=state(id);return `<li><i class="dot ${st}"></i><div><b>${NAME[id]}</b><small>${w}</small></div>${btn?key('one','Открыть',{v:id,cls:'s'}):''}</li>`};
+function home(){
+  return `<p class="lbl">Математический анализ · 1 семестр</p><h2>Сегодня три карточки</h2>${dial(200,0,3)}<ul class="lst">${DAY.map(id=>item(id)).join('')}</ul>${key('start','Начать',{dot:1})}<p class="ver">Около трёх минут. До РК-3 — ${RK} дней, это ${plus(RK)}. Курс и дата — пример.</p>`;
+}
+function done(){
+  const ok=S.q.filter(id=>S.res[id]&&S.res[id].first).length,n=S.q.length;
+  return `<p class="lbl">${n>1?'Сессия завершена':'Карточка пройдена'}</p><h2>Готово</h2>${dial(160,n,n)}<p><span class="big">${ok} из ${n}</span><br>верно с первого раза</p><ul class="lst">${S.q.map(id=>item(id)).join('')}</ul><div class="two">${key('tab','Все темы',{v:'topics'})}${n>1?key('start','Ещё раз'):key('one','Ещё раз',{v:S.q[0]})}</div>`;
+}
+function topics(){
+  const ready=ALL.filter(id=>state(id)[0]==='ok').length;
+  return `<p class="lbl">Темы к РК-3</p><h2><span class="big">${ready} из ${ALL.length}</span> уверенно</h2><ul class="lst">${ALL.map(id=>item(id,1)).join('')}</ul><p class="ver">Статусы тем, которые вы ещё не проходили, — пример.</p>${key('reset','Сбросить прогресс',{cls:'s'})}`;
+}
+
+function render(){
+  const inS=S.view==='card';
+  let bar=`<div class="bar"><b><i class="pw"></i>Контрпример</b>`;
+  bar+=inS?`<span style="display:flex;align-items:center;gap:10px">${S.i+1} из ${S.q.length} ${dial(28,S.i,S.q.length)}</span>`:`<span>РК-3 · ${plus(RK)}</span>`;
+  bar+='</div>';
+  const v=S.view==='home'?home():S.view==='topics'?topics():S.view==='done'?done():card(S.q[S.i]);
+  const foot=inS?`<div class="tabs" style="grid-template-columns:1fr">${key('exit','Выйти')}</div>`:`<div class="tabs">${key('tab','Сегодня',{v:'home',pr:S.view==='home'||S.view==='done'})}${key('tab','Темы',{v:'topics',pr:S.view==='topics'})}</div>`;
+  $('#scr').innerHTML=bar+`<div class="view">${v}</div>`+foot;
+}
+
+function begin(list){
+  S.view='card';S.q=list;S.i=0;S.seq=[];S.p='q';S.r=null;S.msg='';S.tip=false;
+  for(const id of list){delete S.res[id];S.miss[id]=false}
+}
+function act(a,v){
+  const id=S.q[S.i];
+  if(a==='start'){begin([...DAY]);return}
+  if(a==='one'){begin([v]);return}
+  if(a==='tab'){S.view=v;return}
+  if(a==='exit'){S.view='home';return}
+  if(a==='reset'){S={view:'home',q:[],i:0,seq:[],p:'q',r:null,res:{},miss:{},msg:'',b:'',tip:false};return}
+  if(a==='tip'){S.tip=!S.tip;return}
+  if(a==='tok'){S.seq.push(v);S.msg='';return}
+  if(a==='back'){S.seq.pop();S.msg='';return}
+  if(a==='check'){
+    const r=classify(DEF[id],S.seq);
+    if(r.k==='short'){S.msg='Формула ещё не собрана.';return}
+    if(r.k==='form'&&r.why){S.msg='В условии есть m, но квантора при m нет. Возьмите квантор, который вводит и n, и m.';return}
+    if(r.k==='form'){S.msg='Так формулу не прочитать: сначала по одному квантору на каждую переменную, затем условие. Сотрите лишнее и попробуйте снова.';return}
+    if(r.k!=='ok')S.miss[id]=true;
+    S.r=r;S.p='r';return;
+  }
+  if(a==='fix'){S.p='q';S.r=null;return}
+  if(a==='a1'){if(v==='y'){S.miss[id]=true;S.p='cx'}else S.p='pick';return}
+  if(a==='p1'){if(v==='inv')S.p='ok';else{S.miss[id]=true;S.p='bad';S.b=v}return}
+  if(a==='a2'){if(v!=='ok')S.miss[id]=true;S.p=v;return}
+  if(a==='rate'){
+    const d=+v;S.res[id]={first:!S.miss[id]&&d>1,d};
+    S.i++;S.seq=[];S.p='q';S.r=null;S.msg='';S.tip=false;
+    if(S.i>=S.q.length)S.view='done';
+  }
+}
+
+$('#scr').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');
+  if(!b||b.disabled)return;
+  const a=b.dataset.act,v=b.dataset.v;
+  act(a,v);render();
+  const same=[...document.querySelectorAll('#scr [data-act]')].find(x=>x.dataset.act===a&&x.dataset.v===v&&!x.disabled);
+  if(same)same.focus({preventScroll:true});
+  const r=$('#scr .res');
+  if(['check','a1','p1','a2'].includes(a)&&r)r.scrollIntoView({block:'nearest'});
+  else if(['rate','start','one','exit','tab','reset'].includes(a))$('#scr').scrollIntoView({block:'nearest'});
+});
+
+function start(data){if(data&&data.view)S={...S,...data};render()}
+start({});
+}
+</script>
+</body>
+</html>
